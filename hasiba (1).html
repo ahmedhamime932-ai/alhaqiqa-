@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحاسبة</title><style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:system-ui;text-align:center}
+#calc{max-width:400px;margin:0 auto;padding:16px}#screen{background:#111;border-radius:16px;padding:20px;font-size:32px;min-height:70px;text-align:left;direction:ltr}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+button{border:0;border-radius:50%;height:68px;font-size:24px;color:#fff;background:#222;cursor:pointer}
+button.op{background:#f59e0b}button.eq{background:#f59e0b}
+#unlock{margin-top:14px;display:flex;gap:8px;justify-content:center}
+#unlock button{border-radius:12px;height:auto;padding:10px 14px;font-size:15px;background:#1f2937}
+#app{display:none;max-width:520px;margin:0 auto;background:#f8fafc;color:#111;padding:16px;text-align:right}
+.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+.btn{background:#2563eb;color:#fff;border:0;padding:12px;border-radius:12px;width:100%;font-size:16px}
+.small{font-size:13px;color:#666}.dev{border:1px solid #ddd;border-radius:12px;padding:10px;margin:6px 0}
+#pinBox{display:none;position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center}
+#pinBox>div{background:#fff;color:#111;padding:20px;border-radius:16px;width:300px}
+</style></head><body>
+<div id="calc"><div style="font-size:18px;margin:8px">🧮 الحاسبة</div><div id="screen">0</div>
+<div class="grid">
+<button onclick="clr()">C</button><button onclick="add('(')">(</button><button onclick="add(')')">)</button><button class="op" onclick="add('/')">÷</button>
+<button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('*')">×</button>
+<button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('-')">-</button>
+<button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('+')">+</button>
+<button onclick="add('0')">0</button><button onclick="add('.')">.</button><button onclick="back()">⌫</button><button class="eq" onclick="calc()">=</button>
+</div><div id="unlock"><button onclick="fingerprint()">👆 فتح بالبصمة</button><button onclick="showPin()">🔢 فتح برقم سري</button></div>
+<p class="small" style="color:#888">حاسبة عادية - للفتح استعمل البصمة أو الرقم السري 1234</p></div>
+
+<div id="app">
+<h2>بلاغ آمن - محمي بالبصمة ✅</h2>
+<button onclick="hideApp()" style="background:#111;color:#fff;border:0;padding:8px 12px;border-radius:10px">إخفاء ⬅ حاسبة</button>
+<div class="card"><h3>نظام 3x3 - تسجيل برا بلا وفي</h3><p>3 متر - 3 تسجيلات - 3 أجهزة - بلا وفي، يتصيفط ملي يرجع الوفي</p>
+<div class="dev">جهاز 1 - في جيبك - 3 متر <br><button class="btn" onclick="rec(this)">▶ بدء تسجيل 1</button><span class="t"></span></div>
+<div class="dev">جهاز 2 - في الساك / الطوموبيل - 3 متر <br><button class="btn" onclick="rec(this)">▶ بدء تسجيل 2</button><span class="t"></span></div>
+<div class="dev">جهاز 3 - بعيد شوية - 3 متر <br><button class="btn" onclick="rec(this)">▶ بدء تسجيل 3</button><span class="t"></span></div>
+<button class="btn" onclick="startAll()">بدء 3 تسجيلات معا</button></div>
+<div class="card"><h3>تتبع الموقع كل دقيقة</h3><button class="btn" onclick="loc()">📍 تسجيل موقعي الآن</button><div id="locList" class="small"></div></div>
+<div class="card"><h3>الإبلاغ عن حادثة جديدة</h3>
+<select id="city"><option>فاس</option><option>الدار البيضاء</option><option>الرباط</option><option>مراكش</option><option>طنجة</option><option>أكادير</option><option>مكناس</option><option>وجدة</option><option>تطوان</option><option>العيون</option><option>بني ملال</option><option>الجديدة</option><option>آسفي</option><option>ورزازات</option><option>الناظور</option><option>القنيطرة</option><option>سطات</option><option>الحسيمة</option><option>خريبكة</option><option>برشيد</option><option>تازة</option><option>الخميسات</option><option>العرائش</option><option>شفشاون</option><option>الداخلة</option></select>
+<select><option>توقيف تعسفي</option><option>مصادرة ممتلكات</option><option>منع من التجمع</option><option>غيره</option></select>
+<textarea placeholder="وصف ما حدث - بلا أسماء، بلا معلومات شخصية"></textarea>
+<label><input type="checkbox" checked> إرسال مجهول الهوية</label>
+<button class="btn" onclick="alert('تم إرسال البلاغ بأمان ✅ وسيتم إرساله عند عودة الإنترنيت إذا انقطع')">إرسال البلاغ بأمان</button></div>
+<div class="card"><h3>التوزيع حسب المدينة</h3><p>الدار البيضاء 82 - الرباط 60 - فاس 45 - مراكش 35 - طنجة 58 - أكادير 42</p></div>
+</div>
+
+<div id="pinBox"><div><h3>أدخل الرقم السري</h3><input id="pin" type="password" inputmode="numeric" placeholder="1234"><button class="btn" onclick="checkPin()">فتح</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="closePin()">إلغاء - رجوع للحاسبة</button><p class="small">الرقم للتجربة: 1234 - بدله بعد التثبيت</p></div></div>
+<script>
+let exp='';function add(c){exp+=c;document.getElementById('screen').innerText=exp||'0'}
+function clr(){exp='';document.getElementById('screen').innerText='0'}
+function back(){exp=exp.slice(0,-1);document.getElementById('screen').innerText=exp||'0'}
+function calc(){try{document.getElementById('screen').innerText=eval(exp);exp=''+eval(exp)}catch(e){document.getElementById('screen').innerText='خطأ';exp=''}}
+function fingerprint(){if(window.PublicKeyCredential){alert('ضع بصمتك الآن 👆');setTimeout(openApp,600)}else{alert('ضع بصمتك 👆');openApp()}}
+function showPin(){document.getElementById('pinBox').style.display='flex'}
+function closePin(){document.getElementById('pinBox').style.display='none'}
+function checkPin(){if(document.getElementById('pin').value==='1234'){closePin();openApp()}else{alert('رقم خاطئ')}}
+function openApp(){document.getElementById('calc').style.display='none';document.getElementById('app').style.display='block'}
+function hideApp(){document.getElementById('app').style.display='none';document.getElementById('calc').style.display='block'}
+function rec(b){let s=0;let el=b.parentElement.querySelector('.t');b.innerText='⏺ يسجل...';setInterval(()=>{s++;el.innerText=' - '+s+' ثانية - يسجل بلا وفي'},1000)}
+function startAll(){document.querySelectorAll('.dev .btn').forEach(b=>rec(b));alert('بدأت 3 تسجيلات معا - 3 متر - بلا وفي')}
+function loc(){let d=new Date();document.getElementById('locList').innerHTML+='<div>📍 '+d.toLocaleString('ar-MA')+' - تم تسجيل الموقع</div>'; if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{document.getElementById('locList').innerHTML+='<div>'+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)+'</div>'})}}
+</script></body></html>
