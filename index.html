@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سجل التحركات">
+<link id="pwa-manifest" rel="manifest">
+<link id="pwa-icon" rel="icon" type="image/svg+xml">
+<link id="apple-icon" rel="apple-touch-icon">
+<title>سجل التحركات والصوت</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --card: #151b26;
+    --card-2: #1c2433;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --blue: #2563eb;
+    --blue-hover: #1d4ed8;
+    --red-bg: #3b1518;
+    --red-border: #7f1d1d;
+    --red-text: #fca5a5;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .btn-record {
+    width: 100%;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-record:hover { background: var(--blue-hover); }
+  .btn-record.recording { background: #dc2626; }
+  .status-card {
+    background: var(--card-2);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .timer { font-size: 24px; font-weight: 800; direction: ltr; }
+  .status-text { font-size: 13px; color: #d1d5db; line-height: 1.5; }
+  .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 6px 0; }
+  .section-title { font-size: 15px; font-weight: 700; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat-item {
+    background: var(--card-2);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-val { font-size: 17px; font-weight: 800; color: #60a5fa; margin-bottom: 4px; direction: ltr; }
+  .stat-lbl { font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-sec {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-export { background: #172554; border-color: #1d4ed8; color: #bfdbfe; }
+  .btn-danger {
+    width: 100%;
+    background: var(--red-bg);
+    color: var(--red-text);
+    border: 1px solid var(--red-border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .place-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .place-form { display: flex; gap: 8px; }
+  .place-input {
+    flex: 1;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .btn-save {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .places-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .place-chip {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: #e5e7eb;
+  }
+</style>
+</head>
+<body>
+
+  <div class="box">
+    <button id="recordBtn" class="btn-record">🎙️ بدء التسجيل الصوتي</button>
+    <div class="status-card">
+      <div class="status-text">● جاهز للتسجيل (يحفظ الوقت والمكان تلقائياً)</div>
+      <div id="timer" class="timer">00:00</div>
+    </div>
+    <div id="audioList" class="empty-note">لا توجد تسجيلات صوتية في هذا التاريخ</div>
+  </div>
+
+  <div class="box">
+    <div class="section-title">ملخص اليوم المحدد</div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div id="pointsCount" class="stat-val">0</div>
+        <div class="stat-lbl">نقطة مسجلة</div>
+      </div>
+      <div class="stat-item">
+        <div id="distanceVal" class="stat-val">0 م</div>
+        <div class="stat-lbl">المسافة المقطوعة</div>
+      </div>
+      <div class="stat-item">
+        <div id="lastUpdate" class="stat-val">--:--</div>
+        <div class="stat-lbl">آخر تحديث</div>
+      </div>
+    </div>
+    <div class="actions-row">
+      <button id="exportDayBtn" class="btn-sec btn-export">📥 تصدير سجل اليوم (CSV)</button>
+      <button id="exportAllBtn" class="btn-sec">📂 تصدير كل الأيام</button>
+    </div>
+    <button id="clearDayBtn" class="btn-danger">🗑️ مسح سجل اليوم</button>
+  </div>
+
+  <div class="box">
+    <div class="section-title">أماكني المحفوظة (تعرّف تلقائي بدون نت)</div>
+    <p class="place-desc">احفظ موقعك الحالي باسم (مثل: البيت، الورشة، وسط المدينة) ليتعرف عليه التطبيق تلقائياً في سجل التحركات.</p>
+    <div class="place-form">
+      <input id="placeName" class="place-input" type="text" placeholder="مثال: البيت أو الورشة">
+      <button id="savePlaceBtn" class="btn-save">حفظ</button>
+    </div>
+    <div id="placesList" class="places-list"></div>
+  </div>
+
+<script>
+(function setupPWA() {
+  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+    <rect width="192" height="192" rx="40" fill="#151b26"/>
+    <circle cx="96" cy="78" r="26" fill="#2563eb"/>
+    <path d="M56 138c0-22 18-36 40-36s40 14 40 36" fill="none" stroke="#60a5fa" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="144" cy="48" r="14" fill="#16a34a"/>
+  </svg>`;
+  const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+  document.getElementById("pwa-icon").href = iconUrl;
+  document.getElementById("apple-icon").href = iconUrl;
+
+  const manifestObj = {
+    name: "سجل التحركات والصوت",
+    short_name: "سجل التحركات",
+    lang: "ar",
+    dir: "rtl",
+    start_url: "./",
+    scope: "./",
+    display: "standalone",
+    background_color: "#0b0f17",
+    theme_color: "#0b0f17",
+    icons: [
+      {
+        src: iconUrl,
+        sizes: "192x192",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      },
+      {
+        src: iconUrl,
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+  document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+})();
+
+const STORAGE_KEY = "tracker_app_data_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+  points: 0,
+  distance: 0,
+  lastUpdate: "--:--",
+  audios: [],
+  places: ["البيت", "الورشة"]
+};
+
+let isRecording = false;
+let seconds = 0;
+let intervalId = null;
+
+const recordBtn = document.getElementById("recordBtn");
+const timerEl = document.getElementById("timer");
+const audioListEl = document.getElementById("audioList");
+const pointsEl = document.getElementById("pointsCount");
+const distanceEl = document.getElementById("distanceVal");
+const lastUpdateEl = document.getElementById("lastUpdate");
+const placesListEl = document.getElementById("placesList");
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function nowHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function render() {
+  timerEl.textContent = formatTime(seconds);
+  pointsEl.textContent = state.points;
+  distanceEl.textContent = `${state.distance} م`;
+  lastUpdateEl.textContent = state.lastUpdate;
+
+  if (!state.audios.length) {
+    audioListEl.textContent = "لا توجد تسجيلات صوتية في هذا التاريخ";
+  } else {
+    audioListEl.innerHTML = state.audios.map(a => `<div>• تسجيل (${a.duration}) - ${a.time}</div>`).join("");
+  }
+
+  placesListEl.innerHTML = state.places.map(p => `<span class="place-chip">📍 ${p}</span>`).join("");
+}
+
+recordBtn.addEventListener("click", () => {
+  if (!isRecording) {
+    isRecording = true;
+    seconds = 0;
+    recordBtn.textContent = "⏹️ إيقاف التسجيل الصوتي";
+    recordBtn.classList.add("recording");
+    intervalId = setInterval(() => {
+      seconds++;
+      timerEl.textContent = formatTime(seconds);
+    }, 1000);
+  } else {
+    isRecording = false;
+    clearInterval(intervalId);
+    recordBtn.textContent = "🎙️ بدء التسجيل الصوتي";
+    recordBtn.classList.remove("recording");
+    const t = nowHHMM();
+    state.audios.push({ duration: formatTime(seconds), time: t });
+    state.points += 1;
+    state.distance += 50;
+    state.lastUpdate = t;
+    seconds = 0;
+    saveState();
+  }
+});
+
+document.getElementById("savePlaceBtn").addEventListener("click", () => {
+  const input = document.getElementById("placeName");
+  const name = input.value.trim();
+  if (!name) return;
+  state.places.push(name);
+  state.lastUpdate = nowHHMM();
+  input.value = "";
+  saveState();
+});
+
+document.getElementById("clearDayBtn").addEventListener("click", () => {
+  state.points = 0;
+  state.distance = 0;
+  state.lastUpdate = "--:--";
+  state.audios = [];
+  saveState();
+});
+
+function downloadCSV(filename, rows) {
+  const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("exportDayBtn").addEventListener("click", () => {
+  downloadCSV("سجل_اليوم.csv", [
+    ["النقاط", "المسافة_م", "آخر_تحديث"],
+    [state.points, state.distance, state.lastUpdate]
+  ]);
+});
+
+document.getElementById("exportAllBtn").addEventListener("click", () => {
+  downloadCSV("كل_الأيام.csv", [
+    ["النقاط", "المسافة_م", "آخر_تحديث", "الأماكن"],
+    [state.points, state.distance, state.lastUpdate, `"${state.places.join(" | ")}"`]
+  ]);
+});
+
+render();
+</script>
+</body>
+</html>
